@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scale=no">
+    <title>Pixel Diary 🎮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #2d1b3d;
+            color: #fff;
+            overflow-x: hidden;
+            max-width: 430px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: linear-gradient(180deg, #3d2d5d 0%, #2d1b3d 100%);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        /* Now Tab */
+        .now-container {
+            padding: 20px;
+        }
+
+        .input-section {
+            background: #4a3a6a;
+            border: 4px solid #6a5a8a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 0 #2a1a4a;
+        }
+
+        .input-label {
+            color: #ffd700;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px #000;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 12px;
+            background: #1a0a2a;
+            border: 3px solid #5a4a7a;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .send-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff6b9d;
+            border: 4px solid #ff8bb5;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #d84a7d;
+            text-shadow: 2px 2px #000;
+            transition: all 0.1s;
+        }
+
+        .send-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #d84a7d;
+        }
+
+        .animation-box {
+            background: #5a4a7a;
+            border: 4px solid #7a6a9a;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            min-height: 300px;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .time-status {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(26, 10, 42, 0.9);
+            border: 2px solid #ffd700;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 11px;
+            z-index: 10;
+        }
+
+        .time-text {
+            color: #ffd700;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .status-text {
+            color: #fff;
+            font-size: 10px;
+        }
+
+        .pixel-canvas {
+            width: 100%;
+            height: 240px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .pixel-character {
+            width: 64px;
+            height: 64px;
+            position: relative;
+        }
+
+        /* Friends Tab */
+        .friends-container {
+            padding: 20px;
+        }
+
+        .friend-card {
+            background: #4a3a6a;
+            border: 4px solid #6a5a8a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #2a1a4a;
+            transition: all 0.1s;
+        }
+
+        .friend-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #2a1a4a;
+        }
+
+        .friend-avatar {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #ff8bb5;
+            border-radius: 8px;
+            margin-right: 15px;
+            image-rendering: pixelated;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-name {
+            color: #ffd700;
+            font-size: 16px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .friend-status {
+            color: #b0a0c0;
+            font-size: 12px;
+        }
+
+        /* Diary Tab */
+        .diary-container {
+            padding: 20px;
+        }
+
+        .calendar {
+            background: #4a3a6a;
+            border: 4px solid #6a5a8a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            color: #ffd700;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            background: #5a4a7a;
+            border: 2px solid #7a6a9a;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.1s;
+        }
+
+        .calendar-day:active {
+            background: #ff6b9d;
+            border-color: #ff8bb5;
+        }
+
+        .calendar-day.has-entry {
+            background: #ff6b9d;
+            border-color: #ff8bb5;
+            font-weight: bold;
+        }
+
+        .diary-entry {
+            background: #4a3a6a;
+            border: 4px solid #6a5a8a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .entry-time {
+            color: #ffd700;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .entry-text {
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* My Tab */
+        .my-container {
+            padding: 20px;
+        }
+
+        .customization-section {
+            background: #4a3a6a;
+            border: 4px solid #6a5a8a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            color: #ffd700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .option-btn {
+            aspect-ratio: 1;
+            background: #5a4a7a;
+            border: 3px solid #7a6a9a;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.1s;
+        }
+
+        .option-btn.selected {
+            background: #ff6b9d;
+            border-color: #ff8bb5;
+            box-shadow: 0 0 15px #ff6b9d;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .character-preview {
+            background: #5a4a7a;
+            border: 4px solid #7a6a9a;
+            border-radius: 12px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            min-height: 200px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: #1a0a2a;
+            border-top: 4px solid #4a3a6a;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #8a7aaa;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-btn.active {
+            color: #ff6b9d;
+            text-shadow: 0 0 10px #ff6b9d;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #4a3a6a;
+            border: 3px solid #6a5a8a;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: #ffd700;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-50%) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes stickerFloat {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        .sticker-overlay {
+            position: absolute;
+            font-size: 32px;
+            animation: stickerFloat 0.6s ease-out;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(74, 58, 106, 0.9);
+            border: 3px solid #6a5a8a;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            font-size: 24px;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:active {
+            transform: scale(0.9);
+        }
+
+        .sticker-btn {
+            background: #9b59b6;
+            border: 3px solid #b983d6;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            cursor: pointer;
+            margin: 3px;
+            transition: all 0.1s;
+            display: inline-block;
+        }
+
+        .sticker-btn:active {
+            transform: scale(0.95);
+            background: #8e44ad;
+        }
+
+        .achievement-badge {
+            display: inline-block;
+            background: #4a3a6a;
+            border: 3px solid #6a5a8a;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px;
+            text-align: center;
+            min-width: 80px;
+            opacity: 0.4;
+        }
+
+        .achievement-badge.unlocked {
+            background: #ffd700;
+            border-color: #ffed4e;
+            opacity: 1;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .achievement-icon {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .achievement-name {
+            font-size: 10px;
+            color: #fff;
+            text-shadow: 1px 1px #000;
+        }
+
+        .achievement-badge.unlocked .achievement-name {
+            color: #000;
+            text-shadow: none;
+        }
+
+        .accordion-section {
+            margin-bottom: 15px;
+        }
+
+        .accordion-header {
+            background: #4a3a6a;
+            border: 4px solid #6a5a8a;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #2a1a4a;
+        }
+
+        .accordion-header:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #2a1a4a;
+        }
+
+        .accordion-header:hover {
+            background: #5a4a7a;
+        }
+
+        .accordion-arrow {
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-arrow.open {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+            padding: 0 5px;
+        }
+
+        .accordion-content.open {
+            max-height: 2000px;
+            padding: 15px 5px;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sound Toggle -->
+        <div class="sound-toggle" onclick="toggleSound()" id="soundToggle">🔊</div>
+        
+        <!-- Now Tab -->
+        <div id="nowTab" class="tab-content">
+            <div class="now-container">
+                <div class="input-section">
+                    <div class="input-label">✨ 지금 뭐하고 있어?</div>
+                    <input type="text" class="chat-input" id="statusInput" placeholder="학교 가는 중, 불닭볶음면 먹는 중...">
+                    <button class="send-btn" onclick="updateStatus()">입력! 🎮</button>
+                </div>
+
+                <div class="animation-box" style="position: relative;">
+                    <div class="time-status" id="currentStatus">
+                        <div class="time-text" id="statusTime">--:--</div>
+                        <div class="status-text" id="statusText">아직 활동 없음</div>
+                        <div style="margin-top: 8px; font-size: 10px; color: #ffd700;" id="stickerCount">받은 스티커: 0개</div>
+                    </div>
+                    <div class="pixel-canvas" id="myCanvas">
+                        <canvas id="characterCanvas" width="128" height="128"></canvas>
+                    </div>
+                    <div id="stickerContainer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
+                </div>
+
+                <div style="margin-top: 15px; text-align: center;">
+                    <div style="color: #ffd700; font-size: 14px; margin-bottom: 8px;">💝 나에게 스티커 보내기</div>
+                    <div id="stickerButtons"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Friends Tab -->
+        <div id="friendsTab" class="tab-content hidden">
+            <div class="friends-container" id="friendsList">
+                <!-- Friends will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Friend Detail View -->
+        <div id="friendDetailTab" class="tab-content hidden">
+            <div class="now-container">
+                <button class="back-btn" onclick="showTab('friends')">← 뒤로가기</button>
+                <div class="animation-box">
+                    <div class="time-status" id="friendStatus">
+                        <div class="time-text" id="friendTime">--:--</div>
+                        <div class="status-text" id="friendText">활동 없음</div>
+                    </div>
+                    <div class="pixel-canvas">
+                        <canvas id="friendCanvas" width="128" height="128"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diary Tab -->
+        <div id="diaryTab" class="tab-content hidden">
+            <div class="diary-container">
+                <div class="calendar">
+                    <div class="calendar-header">📅 2026년 2월</div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be generated -->
+                    </div>
+                </div>
+                <div id="diaryEntries"></div>
+            </div>
+        </div>
+
+        <!-- My Tab -->
+        <div id="myTab" class="tab-content hidden">
+            <div class="my-container">
+                <div class="character-preview">
+                    <canvas id="previewCanvas" width="128" height="128"></canvas>
+                </div>
+
+                <!-- Accordion Section: Customization -->
+                <div class="accordion-section">
+                    <div class="accordion-header" onclick="toggleAccordion('customize')">
+                        <span>✨ 캐릭터 꾸미기</span>
+                        <span id="customize-arrow" class="accordion-arrow">▼</span>
+                    </div>
+                    <div class="accordion-content" id="customize-content">
+                        <div class="customization-section">
+                            <div class="section-title">👤 성별</div>
+                            <div class="options-grid">
+                                <div class="option-btn selected" onclick="selectOption('gender', 0)" data-type="gender" data-index="0">👨</div>
+                                <div class="option-btn" onclick="selectOption('gender', 1)" data-type="gender" data-index="1">👩</div>
+                            </div>
+                        </div>
+
+                        <div class="customization-section">
+                            <div class="section-title">💇 머리 스타일</div>
+                            <div class="options-grid">
+                                <div class="option-btn selected" onclick="selectOption('hair', 0)" data-type="hair" data-index="0">🦱</div>
+                                <div class="option-btn" onclick="selectOption('hair', 1)" data-type="hair" data-index="1">🦳</div>
+                                <div class="option-btn" onclick="selectOption('hair', 2)" data-type="hair" data-index="2">🦰</div>
+                                <div class="option-btn" onclick="selectOption('hair', 3)" data-type="hair" data-index="3">💇</div>
+                            </div>
+                        </div>
+
+                        <div class="customization-section">
+                            <div class="section-title">👕 상의</div>
+                            <div class="options-grid">
+                                <div class="option-btn selected" onclick="selectOption('top', 0)" data-type="top" data-index="0">🎽</div>
+                                <div class="option-btn" onclick="selectOption('top', 1)" data-type="top" data-index="1">👔</div>
+                                <div class="option-btn" onclick="selectOption('top', 2)" data-type="top" data-index="2">👕</div>
+                                <div class="option-btn" onclick="selectOption('top', 3)" data-type="top" data-index="3">🧥</div>
+                            </div>
+                        </div>
+
+                        <div class="customization-section">
+                            <div class="section-title">👖 하의</div>
+                            <div class="options-grid">
+                                <div class="option-btn selected" onclick="selectOption('bottom', 0)" data-type="bottom" data-index="0">👖</div>
+                                <div class="option-btn" onclick="selectOption('bottom', 1)" data-type="bottom" data-index="1">🩳</div>
+                                <div class="option-btn" onclick="selectOption('bottom', 2)" data-type="bottom" data-index="2">👗</div>
+                                <div class="option-btn" onclick="selectOption('bottom', 3)" data-type="bottom" data-index="3">🩱</div>
+                            </div>
+                        </div>
+
+                        <div class="customization-section">
+                            <div class="section-title">💎 악세사리</div>
+                            <div class="options-grid">
+                                <div class="option-btn selected" onclick="selectOption('accessory', 0)" data-type="accessory" data-index="0">🎩</div>
+                                <div class="option-btn" onclick="selectOption('accessory', 1)" data-type="accessory" data-index="1">👓</div>
+                                <div class="option-btn" onclick="selectOption('accessory', 2)" data-type="accessory" data-index="2">💍</div>
+                                <div class="option-btn" onclick="selectOption('accessory', 3)" data-type="accessory" data-index="3">🎀</div>
+                            </div>
+                        </div>
+
+                        <div class="customization-section">
+                            <div class="section-title">🎨 배경 색상</div>
+                            <div class="options-grid" style="grid-template-columns: repeat(4, 1fr);">
+                                <div class="option-btn selected" onclick="selectOption('bgColor', 0)" data-type="bgColor" data-index="0" style="background: #ff6b9d;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 1)" data-type="bgColor" data-index="1" style="background: #4a90e2;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 2)" data-type="bgColor" data-index="2" style="background: #50c878;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 3)" data-type="bgColor" data-index="3" style="background: #9b59b6;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 4)" data-type="bgColor" data-index="4" style="background: #ff9800;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 5)" data-type="bgColor" data-index="5" style="background: #00bcd4;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 6)" data-type="bgColor" data-index="6" style="background: #ffd700;"></div>
+                                <div class="option-btn" onclick="selectOption('bgColor', 7)" data-type="bgColor" data-index="7" style="background: #e91e63;"></div>
+                            </div>
+                        </div>
+
+                        <div class="customization-section">
+                            <div class="section-title">✨ 배경 패턴</div>
+                            <div class="options-grid">
+                                <div class="option-btn selected" onclick="selectOption('bgPattern', 0)" data-type="bgPattern" data-index="0">⬜</div>
+                                <div class="option-btn" onclick="selectOption('bgPattern', 1)" data-type="bgPattern" data-index="1">⚪</div>
+                                <div class="option-btn" onclick="selectOption('bgPattern', 2)" data-type="bgPattern" data-index="2">▦</div>
+                                <div class="option-btn" onclick="selectOption('bgPattern', 3)" data-type="bgPattern" data-index="3">🌸</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Section: Achievements -->
+                <div class="accordion-section">
+                    <div class="accordion-header" onclick="toggleAccordion('achievements')">
+                        <span>🏆 내 업적</span>
+                        <span id="achievements-arrow" class="accordion-arrow">▼</span>
+                    </div>
+                    <div class="accordion-content" id="achievements-content">
+                        <div class="customization-section">
+                            <div id="achievementsList" style="text-align: center;">
+                                <!-- Achievements will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" onclick="showTab('now')">
+                <span>🏠</span>
+                <span class="nav-label">NOW</span>
+            </button>
+            <button class="nav-btn" onclick="showTab('friends')">
+                <span>👥</span>
+                <span class="nav-label">FRIENDS</span>
+            </button>
+            <button class="nav-btn" onclick="showTab('diary')">
+                <span>📖</span>
+                <span class="nav-label">DIARY</span>
+            </button>
+            <button class="nav-btn" onclick="showTab('my')">
+                <span>✨</span>
+                <span class="nav-label">MY</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentActivity = 'idle';
+        let currentCharacter = {
+            gender: 0,
+            hair: 0,
+            top: 0,
+            bottom: 0,
+            accessory: 0,
+            bgColor: 0,
+            bgPattern: 0
+        };
+        
+        // Animation State
+        let animationFrame = 0;
+        let animationInterval = null;
+
+        // Sound State
+        let soundEnabled = true;
+        let bgmEnabled = true;
+        let currentBGM = null;
+
+        // Stickers & Achievements
+        let myStickers = {};
+        let achievements = {
+            '7day_streak': { unlocked: false, name: '연속 7일 기록!', icon: '🔥', description: '7일 연속으로 기록을 남겼어요' },
+            'ramen_10': { unlocked: false, name: '라면 마니아', icon: '🍜', description: '불닭볶음면을 10번 먹었어요' },
+            'early_bird': { unlocked: false, name: '새벽형 인간', icon: '🌅', description: '새벽 5시에 활동했어요' },
+            'night_owl': { unlocked: false, name: '올빼미', icon: '🦉', description: '새벽 2시에 활동했어요' },
+            'study_hard': { unlocked: false, name: '열공러', icon: '📚', description: '공부를 10번 했어요' },
+            'gym_rat': { unlocked: false, name: '운동 고수', icon: '💪', description: '운동을 15번 했어요' }
+        };
+        
+        let activityCount = {
+            eat: 0,
+            study: 0,
+            exercise: 0,
+            ramen: 0
+        };
+
+        // Sticker types
+        const stickerTypes = [
+            { id: 'heart', emoji: '💖', name: '하트' },
+            { id: 'cheer', emoji: '👏', name: '응원' },
+            { id: 'fighting', emoji: '💪', name: '파이팅' },
+            { id: 'cute', emoji: '🥰', name: '귀여워' },
+            { id: 'cool', emoji: '😎', name: '멋져' },
+            { id: 'star', emoji: '⭐', name: '스타' }
+        ];
+
+        // Background options
+        const bgColors = [
+            '#ff6b9d', // Pink
+            '#4a90e2', // Blue
+            '#50c878', // Green
+            '#9b59b6', // Purple
+            '#ff9800', // Orange
+            '#00bcd4', // Cyan
+            '#ffd700', // Gold
+            '#e91e63'  // Hot Pink
+        ];
+
+        const bgPatterns = ['solid', 'dots', 'stripes', 'flowers'];
+
+        // Sound effects (using Web Audio API)
+        const sounds = {
+            walk: { freq: 200, duration: 0.1 },
+            eat: { freq: 300, duration: 0.2 },
+            sleep: { freq: 150, duration: 0.5 },
+            sticker: { freq: 600, duration: 0.3 },
+            achievement: { freq: 800, duration: 0.5 }
+        };
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            const sound = sounds[type] || sounds.sticker;
+            oscillator.frequency.value = sound.freq;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + sound.duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + sound.duration);
+        }
+
+        function playBGM(activity) {
+            if (!bgmEnabled) return;
+            
+            // Stop current BGM
+            if (currentBGM) {
+                currentBGM.stop();
+                currentBGM = null;
+            }
+            
+            if (activity === 'idle') return;
+            
+            // Simple background music using Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Different frequencies for different activities
+            const bgmFreqs = {
+                walk: 440,
+                eat: 330,
+                sleep: 220,
+                study: 392,
+                game: 523,
+                exercise: 494
+            };
+            
+            oscillator.frequency.value = bgmFreqs[activity] || 440;
+            oscillator.type = 'sine';
+            gainNode.gain.value = 0.05; // Very quiet background
+            
+            oscillator.start();
+            currentBGM = oscillator;
+        }
+
+        function checkAchievements(activity, text) {
+            const hour = new Date().getHours();
+            
+            // Early bird
+            if (hour === 5 && !achievements.early_bird.unlocked) {
+                unlockAchievement('early_bird');
+            }
+            
+            // Night owl
+            if (hour === 2 && !achievements.night_owl.unlocked) {
+                unlockAchievement('night_owl');
+            }
+            
+            // Count activities
+            if (activity === 'eat') {
+                activityCount.eat++;
+                if (text.includes('불닭') || text.includes('라면')) {
+                    activityCount.ramen++;
+                    if (activityCount.ramen >= 10 && !achievements.ramen_10.unlocked) {
+                        unlockAchievement('ramen_10');
+                    }
+                }
+            }
+            
+            if (activity === 'study') {
+                activityCount.study++;
+                if (activityCount.study >= 10 && !achievements.study_hard.unlocked) {
+                    unlockAchievement('study_hard');
+                }
+            }
+            
+            if (activity === 'exercise') {
+                activityCount.exercise++;
+                if (activityCount.exercise >= 15 && !achievements.gym_rat.unlocked) {
+                    unlockAchievement('gym_rat');
+                }
+            }
+        }
+
+        function unlockAchievement(id) {
+            achievements[id].unlocked = true;
+            playSound('achievement');
+            showAchievementNotification(achievements[id]);
+        }
+
+        function showAchievementNotification(achievement) {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+                border: 4px solid #ff8c00;
+                border-radius: 12px;
+                padding: 15px 20px;
+                z-index: 9999;
+                font-family: 'Courier New', monospace;
+                color: #000;
+                font-weight: bold;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+                animation: slideDown 0.5s ease-out;
+            `;
+            
+            notif.innerHTML = `
+                <div style="font-size: 24px; margin-bottom: 5px;">${achievement.icon}</div>
+                <div style="font-size: 14px; margin-bottom: 3px;">업적 달성!</div>
+                <div style="font-size: 12px;">${achievement.name}</div>
+            `;
+            
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.animation = 'slideUp 0.5s ease-in';
+                setTimeout(() => notif.remove(), 500);
+            }, 3000);
+        }
+
+        let diaryData = {
+            '2026-02-01': [
+                { time: '09:30', text: '커피 마시는 중 ☕' },
+                { time: '14:20', text: '프로젝트 미팅 중 💼' }
+            ],
+            '2026-02-03': [
+                { time: '19:00', text: '저녁 요리하는 중 🍳' }
+            ],
+            '2026-02-05': []
+        };
+
+        const friends = [
+            { 
+                name: '앤디짱', 
+                status: '회의 중 💼', 
+                time: '14:30', 
+                activity: 'work',
+                character: { gender: 0, hair: 0, top: 1, bottom: 0, accessory: 1, bgColor: 1, bgPattern: 0 }
+            },
+            { 
+                name: '제나짱', 
+                status: '낮잠자는 중 😴', 
+                time: '15:00', 
+                activity: 'sleep',
+                character: { gender: 1, hair: 2, top: 0, bottom: 2, accessory: 3, bgColor: 0, bgPattern: 3 }
+            },
+            { 
+                name: '민지', 
+                status: '카페에서 공부 중 📚', 
+                time: '13:45', 
+                activity: 'study',
+                character: { gender: 1, hair: 1, top: 2, bottom: 2, accessory: 1, bgColor: 2, bgPattern: 1 }
+            },
+            { 
+                name: '준호', 
+                status: '게임하는 중 🎮', 
+                time: '15:20', 
+                activity: 'game',
+                character: { gender: 0, hair: 3, top: 3, bottom: 1, accessory: 0, bgColor: 3, bgPattern: 2 }
+            },
+            { 
+                name: '수현', 
+                status: '운동하는 중 💪', 
+                time: '12:00', 
+                activity: 'exercise',
+                character: { gender: 0, hair: 2, top: 0, bottom: 0, accessory: 2, bgColor: 4, bgPattern: 0 }
+            }
+        ];
+
+        // Draw Character Profile Thumbnail (for friend list)
+        function drawProfileThumbnail(character) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 48;
+            canvas.height = 48;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            
+            const colors = {
+                skin: '#ffdbac',
+                hair: ['#3d2817', '#ffd700', '#ff6b4a', '#000000'][character.hair],
+                top: ['#ff6b9d', '#4a90e2', '#50c878', '#9b59b6'][character.top],
+                bottom: ['#2c5f8d', '#8b4513', '#ff1493', '#4169e1'][character.bottom],
+                accessory: ['#ffd700', '#4a4a4a', '#silver', '#ff69b4'][character.accessory]
+            };
+            
+            // Draw background
+            const bgColor = bgColors[character.bgColor];
+            const bgPattern = bgPatterns[character.bgPattern];
+            
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, 48, 48);
+            
+            // Draw pattern
+            if (bgPattern === 'dots') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                for (let y = 4; y < 48; y += 8) {
+                    for (let x = 4; x < 48; x += 8) {
+                        ctx.fillRect(x, y, 2, 2);
+                    }
+                }
+            } else if (bgPattern === 'stripes') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                for (let x = 0; x < 48; x += 6) {
+                    ctx.fillRect(x, 0, 3, 48);
+                }
+            } else if (bgPattern === 'flowers') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                const flowerPos = [[8, 8], [32, 12], [16, 28], [36, 36]];
+                flowerPos.forEach(([x, y]) => {
+                    ctx.fillRect(x, y, 2, 2);
+                    ctx.fillRect(x-2, y, 2, 2);
+                    ctx.fillRect(x+2, y, 2, 2);
+                    ctx.fillRect(x, y-2, 2, 2);
+                    ctx.fillRect(x, y+2, 2, 2);
+                });
+            }
+            
+            const centerX = 24;
+            const centerY = 28;
+            
+            // Upper body
+            ctx.fillStyle = colors.top;
+            ctx.fillRect(centerX - 6, centerY + 4, 12, 10);
+            
+            // Arms (slightly visible)
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(centerX - 9, centerY + 6, 3, 6);
+            ctx.fillRect(centerX + 6, centerY + 6, 3, 6);
+            
+            // Neck
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(centerX - 3, centerY, 6, 4);
+            
+            // Head
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(centerX - 5, centerY - 10, 10, 10);
+            
+            // Hair
+            ctx.fillStyle = colors.hair;
+            ctx.fillRect(centerX - 6, centerY - 12, 12, 4);
+            if (character.hair === 2) { // Long hair
+                ctx.fillRect(centerX - 7, centerY - 8, 2, 4);
+                ctx.fillRect(centerX + 5, centerY - 8, 2, 4);
+            }
+            
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(centerX - 3, centerY - 6, 1, 1);
+            ctx.fillRect(centerX + 2, centerY - 6, 1, 1);
+            
+            // Mouth (smile)
+            ctx.fillRect(centerX - 2, centerY - 3, 1, 1);
+            ctx.fillRect(centerX + 1, centerY - 3, 1, 1);
+            ctx.fillRect(centerX - 1, centerY - 2, 2, 1);
+            
+            // Accessory
+            if (character.accessory === 0) { // Hat
+                ctx.fillStyle = colors.accessory;
+                ctx.fillRect(centerX - 7, centerY - 14, 14, 3);
+                ctx.fillRect(centerX - 5, centerY - 16, 10, 2);
+            } else if (character.accessory === 1) { // Glasses
+                ctx.fillStyle = colors.accessory;
+                ctx.fillRect(centerX - 4, centerY - 7, 3, 2);
+                ctx.fillRect(centerX + 1, centerY - 7, 3, 2);
+                ctx.fillRect(centerX - 1, centerY - 6, 2, 1);
+            } else if (character.accessory === 3) { // Bow
+                ctx.fillStyle = colors.accessory;
+                ctx.fillRect(centerX - 8, centerY - 12, 3, 3);
+                ctx.fillRect(centerX + 5, centerY - 12, 3, 3);
+            }
+            
+            return canvas.toDataURL();
+        }
+
+        // Initialize
+        function init() {
+            loadFriends();
+            generateCalendar();
+            drawCharacter('characterCanvas', 'idle');
+            drawCharacterPreview();
+            loadStickerButtons();
+            loadAchievements();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            bgmEnabled = !bgmEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (!bgmEnabled && currentBGM) {
+                currentBGM.stop();
+                currentBGM = null;
+            }
+        }
+
+        function loadStickerButtons() {
+            const container = document.getElementById('stickerButtons');
+            container.innerHTML = stickerTypes.map(sticker => 
+                `<button class="sticker-btn" onclick="sendSticker('${sticker.id}', '${sticker.emoji}')">${sticker.emoji}</button>`
+            ).join('');
+        }
+
+        function sendSticker(id, emoji) {
+            if (!myStickers[id]) myStickers[id] = 0;
+            myStickers[id]++;
+            
+            const totalStickers = Object.values(myStickers).reduce((a, b) => a + b, 0);
+            document.getElementById('stickerCount').textContent = `받은 스티커: ${totalStickers}개`;
+            
+            // Play sticker sound
+            playSound('sticker');
+            
+            // Show sticker animation
+            const stickerEl = document.createElement('div');
+            stickerEl.className = 'sticker-overlay';
+            stickerEl.textContent = emoji;
+            stickerEl.style.left = `${Math.random() * 60 + 20}%`;
+            stickerEl.style.top = `${Math.random() * 60 + 20}%`;
+            
+            const container = document.getElementById('stickerContainer');
+            container.appendChild(stickerEl);
+            
+            setTimeout(() => stickerEl.remove(), 3000);
+        }
+
+        function loadAchievements() {
+            const container = document.getElementById('achievementsList');
+            container.innerHTML = Object.entries(achievements).map(([id, ach]) => `
+                <div class="achievement-badge ${ach.unlocked ? 'unlocked' : ''}">
+                    <div class="achievement-icon">${ach.icon}</div>
+                    <div class="achievement-name">${ach.name}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAccordion(section) {
+            const content = document.getElementById(`${section}-content`);
+            const arrow = document.getElementById(`${section}-arrow`);
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                arrow.classList.remove('open');
+            } else {
+                content.classList.add('open');
+                arrow.classList.add('open');
+            }
+        }
+
+        // Tab Navigation
+        function showTab(tabName) {
+            const tabs = ['nowTab', 'friendsTab', 'diaryTab', 'myTab', 'friendDetailTab'];
+            tabs.forEach(tab => {
+                document.getElementById(tab).classList.add('hidden');
+            });
+            
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            
+            if (tabName === 'now') {
+                document.getElementById('nowTab').classList.remove('hidden');
+                navBtns[0].classList.add('active');
+            } else if (tabName === 'friends') {
+                document.getElementById('friendsTab').classList.remove('hidden');
+                navBtns[1].classList.add('active');
+            } else if (tabName === 'diary') {
+                document.getElementById('diaryTab').classList.remove('hidden');
+                navBtns[2].classList.add('active');
+            } else if (tabName === 'my') {
+                document.getElementById('myTab').classList.remove('hidden');
+                navBtns[3].classList.add('active');
+                loadAchievements(); // Refresh achievements display
+            }
+        }
+
+        // Update Status
+        function updateStatus() {
+            const input = document.getElementById('statusInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            
+            document.getElementById('statusTime').textContent = timeStr;
+            document.getElementById('statusText').textContent = text;
+            
+            // Save to diary
+            if (!diaryData[dateStr]) {
+                diaryData[dateStr] = [];
+            }
+            diaryData[dateStr].push({ time: timeStr, text: text });
+            
+            // Detect activity
+            const activity = detectActivity(text);
+            currentActivity = activity;
+            
+            // Play sound and BGM
+            playSound(activity);
+            playBGM(activity);
+            
+            // Check achievements
+            checkAchievements(activity, text);
+            
+            drawCharacter('characterCanvas', activity);
+            
+            input.value = '';
+        }
+
+        // Detect Activity from Text
+        function detectActivity(text) {
+            const lowerText = text.toLowerCase();
+            
+            if (lowerText.includes('먹') || lowerText.includes('불닭') || lowerText.includes('음식')) return 'eat';
+            if (lowerText.includes('걷') || lowerText.includes('가는') || lowerText.includes('학교')) return 'walk';
+            if (lowerText.includes('자') || lowerText.includes('낮잠') || lowerText.includes('sleep')) return 'sleep';
+            if (lowerText.includes('공부') || lowerText.includes('책')) return 'study';
+            if (lowerText.includes('게임') || lowerText.includes('놀')) return 'game';
+            if (lowerText.includes('운동') || lowerText.includes('헬스')) return 'exercise';
+            
+            return 'idle';
+        }
+
+        // Draw Pixel Character with Frame Animation
+        function drawCharacter(canvasId, activity) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // Stop previous animation
+            if (animationInterval && canvasId === 'characterCanvas') {
+                clearInterval(animationInterval);
+            }
+            
+            const colors = {
+                skin: '#ffdbac',
+                hair: ['#3d2817', '#ffd700', '#ff6b4a', '#000000'][currentCharacter.hair],
+                top: ['#ff6b9d', '#4a90e2', '#50c878', '#9b59b6'][currentCharacter.top],
+                bottom: ['#2c5f8d', '#8b4513', '#ff1493', '#4169e1'][currentCharacter.bottom],
+                accessory: ['#ffd700', '#4a4a4a', '#silver', '#ff69b4'][currentCharacter.accessory]
+            };
+            
+            function drawBackground(activity) {
+                // Sky/background base
+                if (activity === 'walk') {
+                    // Outdoor - sky and ground
+                    ctx.fillStyle = '#87ceeb'; // Sky
+                    ctx.fillRect(0, 0, 128, 70);
+                    
+                    // Clouds
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(10, 15, 12, 6);
+                    ctx.fillRect(12, 12, 8, 6);
+                    ctx.fillRect(70, 20, 15, 7);
+                    ctx.fillRect(72, 17, 11, 7);
+                    
+                    // Sun
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillRect(100, 10, 12, 12);
+                    ctx.fillRect(98, 12, 16, 8);
+                    ctx.fillRect(100, 8, 12, 16);
+                    
+                    // Grass ground
+                    ctx.fillStyle = '#7cb342';
+                    ctx.fillRect(0, 70, 128, 58);
+                    
+                    // Grass details
+                    ctx.fillStyle = '#558b2f';
+                    for (let i = 0; i < 128; i += 8) {
+                        ctx.fillRect(i, 70 + (i % 3), 3, 4);
+                        ctx.fillRect(i + 4, 73 + ((i + 2) % 3), 2, 3);
+                    }
+                    
+                    // Path
+                    ctx.fillStyle = '#d7ccc8';
+                    ctx.fillRect(35, 80, 60, 48);
+                    ctx.fillStyle = '#bcaaa4';
+                    for (let i = 0; i < 50; i += 10) {
+                        ctx.fillRect(40 + (i % 20), 85 + i, 8, 6);
+                        ctx.fillRect(65 + ((i + 5) % 15), 85 + i, 6, 5);
+                    }
+                    
+                } else if (activity === 'eat') {
+                    // Kitchen/dining room
+                    // Wall
+                    ctx.fillStyle = '#ffe0b2';
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Wallpaper pattern
+                    ctx.fillStyle = '#ffcc80';
+                    for (let y = 0; y < 128; y += 16) {
+                        for (let x = 0; x < 128; x += 16) {
+                            ctx.fillRect(x + 6, y + 6, 4, 4);
+                        }
+                    }
+                    
+                    // Floor
+                    ctx.fillStyle = '#8d6e63';
+                    ctx.fillRect(0, 90, 128, 38);
+                    
+                    // Floor tiles
+                    ctx.fillStyle = '#6d4c41';
+                    for (let x = 0; x < 128; x += 16) {
+                        ctx.fillRect(x, 90, 14, 1);
+                        ctx.fillRect(x, 106, 14, 1);
+                        ctx.fillRect(x, 122, 14, 1);
+                    }
+                    for (let y = 90; y < 128; y += 16) {
+                        ctx.fillRect(0, y, 1, 14);
+                        ctx.fillRect(16, y, 1, 14);
+                        ctx.fillRect(32, y, 1, 14);
+                        ctx.fillRect(48, y, 1, 14);
+                        ctx.fillRect(64, y, 1, 14);
+                        ctx.fillRect(80, y, 1, 14);
+                        ctx.fillRect(96, y, 1, 14);
+                        ctx.fillRect(112, y, 1, 14);
+                    }
+                    
+                    // Table
+                    ctx.fillStyle = '#5d4037';
+                    ctx.fillRect(20, 75, 50, 8);
+                    ctx.fillRect(22, 83, 4, 12);
+                    ctx.fillRect(64, 83, 4, 12);
+                    
+                    // Window
+                    ctx.fillStyle = '#81d4fa';
+                    ctx.fillRect(85, 15, 30, 35);
+                    ctx.fillStyle = '#4a3a2a';
+                    ctx.fillRect(85, 15, 30, 2);
+                    ctx.fillRect(85, 50, 30, 2);
+                    ctx.fillRect(98, 15, 2, 37);
+                    
+                } else if (activity === 'sleep') {
+                    // Bedroom
+                    // Wall
+                    ctx.fillStyle = '#b39ddb';
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Star wallpaper
+                    ctx.fillStyle = '#9575cd';
+                    const stars = [[15, 20], [45, 10], [75, 25], [105, 15], [25, 45], [95, 40], [55, 50]];
+                    stars.forEach(([x, y]) => {
+                        ctx.fillRect(x, y, 2, 6);
+                        ctx.fillRect(x - 2, y + 2, 6, 2);
+                    });
+                    
+                    // Floor
+                    ctx.fillStyle = '#795548';
+                    ctx.fillRect(0, 90, 128, 38);
+                    
+                    // Wood planks
+                    ctx.fillStyle = '#5d4037';
+                    for (let y = 90; y < 128; y += 6) {
+                        ctx.fillRect(0, y, 128, 1);
+                    }
+                    
+                    // Bed
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(15, 70, 45, 25);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(17, 72, 41, 8);
+                    ctx.fillStyle = '#e91e63';
+                    ctx.fillRect(17, 80, 41, 15);
+                    
+                    // Moon through window
+                    ctx.fillStyle = '#1a237e';
+                    ctx.fillRect(85, 15, 30, 35);
+                    ctx.fillStyle = '#fff9c4';
+                    ctx.fillRect(95, 25, 12, 12);
+                    ctx.fillRect(97, 23, 8, 16);
+                    ctx.fillRect(93, 27, 16, 8);
+                    
+                } else if (activity === 'study') {
+                    // Study room/library
+                    // Wall
+                    ctx.fillStyle = '#c5e1a5';
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Floor
+                    ctx.fillStyle = '#a1887f';
+                    ctx.fillRect(0, 90, 128, 38);
+                    
+                    // Bookshelf
+                    ctx.fillStyle = '#4e342e';
+                    ctx.fillRect(5, 20, 25, 60);
+                    
+                    // Books
+                    const bookColors = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa'];
+                    for (let i = 0; i < 5; i++) {
+                        ctx.fillStyle = bookColors[i];
+                        ctx.fillRect(8, 25 + i * 10, 4, 8);
+                        ctx.fillRect(14, 25 + i * 10, 3, 8);
+                        ctx.fillRect(19, 25 + i * 10, 5, 8);
+                    }
+                    
+                    // Desk
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(35, 75, 60, 8);
+                    ctx.fillRect(37, 83, 4, 12);
+                    ctx.fillRect(89, 83, 4, 12);
+                    
+                    // Lamp
+                    ctx.fillStyle = '#fdd835';
+                    ctx.fillRect(77, 65, 10, 10);
+                    ctx.fillStyle = '#f57f17';
+                    ctx.fillRect(80, 60, 4, 5);
+                    
+                } else if (activity === 'game') {
+                    // Gaming room
+                    // Wall (dark)
+                    ctx.fillStyle = '#37474f';
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Posters
+                    ctx.fillStyle = '#ff6b9d';
+                    ctx.fillRect(10, 15, 20, 25);
+                    ctx.fillStyle = '#4a90e2';
+                    ctx.fillRect(90, 10, 25, 30);
+                    
+                    // Floor
+                    ctx.fillStyle = '#263238';
+                    ctx.fillRect(0, 90, 128, 38);
+                    
+                    // TV/Monitor
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(40, 30, 50, 35);
+                    ctx.fillStyle = '#4caf50';
+                    ctx.fillRect(43, 33, 44, 29);
+                    
+                    // RGB Lights
+                    ctx.fillStyle = '#ff1744';
+                    ctx.fillRect(5, 5, 20, 2);
+                    ctx.fillStyle = '#00e676';
+                    ctx.fillRect(30, 5, 20, 2);
+                    ctx.fillStyle = '#2979ff';
+                    ctx.fillRect(55, 5, 20, 2);
+                    
+                } else if (activity === 'exercise') {
+                    // Gym
+                    // Wall
+                    ctx.fillStyle = '#90a4ae';
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Motivational poster
+                    ctx.fillStyle = '#ff5722';
+                    ctx.fillRect(15, 15, 30, 35);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 8px Courier New';
+                    ctx.fillText('NO', 22, 28);
+                    ctx.fillText('PAIN', 20, 36);
+                    ctx.fillText('NO', 22, 44);
+                    ctx.fillText('GAIN', 20, 52);
+                    
+                    // Floor (gym mat)
+                    ctx.fillStyle = '#455a64';
+                    ctx.fillRect(0, 90, 128, 38);
+                    
+                    // Mat lines
+                    ctx.fillStyle = '#37474f';
+                    for (let x = 0; x < 128; x += 8) {
+                        ctx.fillRect(x, 90, 1, 38);
+                    }
+                    
+                    // Equipment in background
+                    ctx.fillStyle = '#616161';
+                    ctx.fillRect(85, 60, 30, 12); // Bench
+                    ctx.fillRect(87, 72, 4, 8);
+                    ctx.fillRect(109, 72, 4, 8);
+                    
+                } else {
+                    // Default idle - cozy room
+                    // Wall
+                    ctx.fillStyle = '#fff9c4';
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Floor
+                    ctx.fillStyle = '#d7ccc8';
+                    ctx.fillRect(0, 90, 128, 38);
+                    
+                    // Window
+                    ctx.fillStyle = '#81d4fa';
+                    ctx.fillRect(85, 20, 30, 40);
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(85, 20, 30, 2);
+                    ctx.fillRect(85, 58, 30, 2);
+                    ctx.fillRect(98, 20, 2, 40);
+                    
+                    // Plant
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(18, 70, 12, 8);
+                    ctx.fillStyle = '#4caf50';
+                    ctx.fillRect(20, 60, 8, 10);
+                    ctx.fillRect(18, 64, 4, 8);
+                    ctx.fillRect(26, 64, 4, 8);
+                }
+            }
+            
+            function drawFrame(frame) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw background first
+                drawBackground(activity);
+                
+                const centerX = 64;
+                const centerY = 64;
+                
+                // Different poses based on activity and frame
+                let legOffset = 0;
+                let armOffset = 0;
+                let bodyY = 0;
+                let eyeState = 'open';
+                
+                if (activity === 'walk') {
+                    legOffset = (frame % 4 < 2) ? -2 : 2;
+                    armOffset = (frame % 4 < 2) ? 2 : -2;
+                    bodyY = (frame % 2 === 0) ? -1 : 0;
+                } else if (activity === 'eat') {
+                    armOffset = (frame % 3 === 0) ? -4 : 0;
+                    bodyY = (frame % 2 === 0) ? -1 : 0;
+                } else if (activity === 'sleep') {
+                    eyeState = (frame % 4 < 3) ? 'closed' : 'open';
+                    bodyY = 2;
+                } else if (activity === 'study') {
+                    bodyY = -2;
+                } else if (activity === 'game') {
+                    armOffset = (frame % 2 === 0) ? -2 : 2;
+                } else if (activity === 'exercise') {
+                    bodyY = (frame % 2 === 0) ? -3 : 1;
+                    armOffset = (frame % 2 === 0) ? -4 : 4;
+                }
+                
+                // Body
+                ctx.fillStyle = colors.top;
+                ctx.fillRect(centerX - 12, centerY - 4 + bodyY, 24, 20);
+                
+                // Arms
+                ctx.fillStyle = colors.skin;
+                // Left arm
+                ctx.fillRect(centerX - 16, centerY + 2 + bodyY + armOffset, 6, 12);
+                // Right arm
+                ctx.fillRect(centerX + 10, centerY + 2 + bodyY - armOffset, 6, 12);
+                
+                // Legs
+                ctx.fillStyle = colors.bottom;
+                // Left leg
+                ctx.fillRect(centerX - 10, centerY + 16 + bodyY, 8, 16 - legOffset);
+                // Right leg
+                ctx.fillRect(centerX + 2, centerY + 16 + bodyY, 8, 16 + legOffset);
+                
+                // Head
+                ctx.fillStyle = colors.skin;
+                ctx.fillRect(centerX - 10, centerY - 24 + bodyY, 20, 20);
+                
+                // Hair
+                ctx.fillStyle = colors.hair;
+                ctx.fillRect(centerX - 12, centerY - 28 + bodyY, 24, 8);
+                if (currentCharacter.hair === 2) { // Long hair
+                    ctx.fillRect(centerX - 14, centerY - 20 + bodyY, 4, 8);
+                    ctx.fillRect(centerX + 10, centerY - 20 + bodyY, 4, 8);
+                }
+                
+                // Eyes
+                ctx.fillStyle = '#000';
+                if (eyeState === 'open') {
+                    ctx.fillRect(centerX - 6, centerY - 16 + bodyY, 3, 3);
+                    ctx.fillRect(centerX + 3, centerY - 16 + bodyY, 3, 3);
+                } else {
+                    // Closed eyes (sleeping)
+                    ctx.fillRect(centerX - 6, centerY - 15 + bodyY, 3, 1);
+                    ctx.fillRect(centerX + 3, centerY - 15 + bodyY, 3, 1);
+                }
+                
+                // Mouth (happy smile)
+                if (activity !== 'sleep') {
+                    ctx.fillRect(centerX - 4, centerY - 10 + bodyY, 2, 2);
+                    ctx.fillRect(centerX + 2, centerY - 10 + bodyY, 2, 2);
+                    ctx.fillRect(centerX - 2, centerY - 9 + bodyY, 4, 1);
+                }
+                
+                // Activity-specific props
+                if (activity === 'eat') {
+                    // Food (ramen bowl!)
+                    ctx.fillStyle = '#ff4500';
+                    ctx.fillRect(centerX + 12, centerY - 6 + bodyY - armOffset, 10, 8);
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillRect(centerX + 13, centerY - 5 + bodyY - armOffset, 8, 2);
+                    // Chopsticks
+                    ctx.fillStyle = '#8b4513';
+                    ctx.fillRect(centerX + 16, centerY - 12 + bodyY - armOffset, 1, 8);
+                    ctx.fillRect(centerX + 18, centerY - 12 + bodyY - armOffset, 1, 8);
+                } else if (activity === 'walk') {
+                    // Backpack
+                    ctx.fillStyle = '#6a5a8a';
+                    ctx.fillRect(centerX - 10, centerY + bodyY, 8, 10);
+                } else if (activity === 'sleep') {
+                    // Pillow
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(centerX - 16, centerY + 6, 12, 6);
+                    // Zzz
+                    if (frame % 4 === 0) {
+                        ctx.font = 'bold 14px Courier New';
+                        ctx.fillText('Z', centerX + 16, centerY - 28);
+                        ctx.font = 'bold 12px Courier New';
+                        ctx.fillText('z', centerX + 20, centerY - 34);
+                        ctx.font = 'bold 10px Courier New';
+                        ctx.fillText('z', centerX + 23, centerY - 38);
+                    }
+                } else if (activity === 'study') {
+                    // Book
+                    ctx.fillStyle = '#4169e1';
+                    ctx.fillRect(centerX - 8, centerY + 4, 16, 12);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(centerX - 6, centerY + 6, 12, 1);
+                    ctx.fillRect(centerX - 6, centerY + 9, 12, 1);
+                } else if (activity === 'game') {
+                    // Game controller
+                    ctx.fillStyle = '#ff6b9d';
+                    ctx.fillRect(centerX - 10, centerY + 4, 20, 8);
+                    ctx.fillStyle = '#4a3a6a';
+                    ctx.fillRect(centerX - 6, centerY + 6, 3, 3);
+                    ctx.fillRect(centerX + 3, centerY + 6, 3, 3);
+                } else if (activity === 'exercise') {
+                    // Dumbbells
+                    ctx.fillStyle = '#808080';
+                    ctx.fillRect(centerX - 18, centerY + armOffset, 4, 4);
+                    ctx.fillRect(centerX + 14, centerY - armOffset, 4, 4);
+                    // Sweat drops
+                    ctx.fillStyle = '#87ceeb';
+                    if (frame % 2 === 0) {
+                        ctx.fillRect(centerX - 12, centerY - 22 + bodyY, 2, 3);
+                        ctx.fillRect(centerX + 10, centerY - 22 + bodyY, 2, 3);
+                    }
+                }
+                
+                // Accessory
+                if (currentCharacter.accessory === 0) { // Hat
+                    ctx.fillStyle = colors.accessory;
+                    ctx.fillRect(centerX - 14, centerY - 32 + bodyY, 28, 6);
+                    ctx.fillRect(centerX - 10, centerY - 36 + bodyY, 20, 4);
+                } else if (currentCharacter.accessory === 1) { // Glasses
+                    ctx.fillStyle = colors.accessory;
+                    ctx.fillRect(centerX - 8, centerY - 17 + bodyY, 6, 4);
+                    ctx.fillRect(centerX + 2, centerY - 17 + bodyY, 6, 4);
+                    ctx.fillRect(centerX - 2, centerY - 16 + bodyY, 4, 1);
+                } else if (currentCharacter.accessory === 3) { // Bow
+                    ctx.fillStyle = colors.accessory;
+                    ctx.fillRect(centerX - 16, centerY - 28 + bodyY, 6, 6);
+                    ctx.fillRect(centerX + 10, centerY - 28 + bodyY, 6, 6);
+                }
+            }
+            
+            // Draw initial frame
+            drawFrame(0);
+            
+            // Start animation loop for main character
+            if (canvasId === 'characterCanvas' && activity !== 'idle') {
+                animationFrame = 0;
+                animationInterval = setInterval(() => {
+                    animationFrame++;
+                    drawFrame(animationFrame);
+                }, 200); // Update every 200ms
+            }
+        }
+
+        // Load Friends
+        function loadFriends() {
+            const container = document.getElementById('friendsList');
+            container.innerHTML = friends.map((friend, idx) => {
+                const thumbnail = drawProfileThumbnail(friend.character);
+                return `
+                <div class="friend-card" onclick="viewFriend(${idx})">
+                    <img src="${thumbnail}" class="friend-avatar" style="width: 48px; height: 48px; border-radius: 8px; image-rendering: pixelated;">
+                    <div class="friend-info">
+                        <div class="friend-name">${friend.name}</div>
+                        <div class="friend-status">${friend.status}</div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // View Friend Detail
+        function viewFriend(idx) {
+            const friend = friends[idx];
+            
+            document.getElementById('friendTime').textContent = friend.time;
+            document.getElementById('friendText').textContent = friend.status;
+            
+            drawFriendCharacter(friend.activity);
+            
+            document.getElementById('friendsTab').classList.add('hidden');
+            document.getElementById('friendDetailTab').classList.remove('hidden');
+        }
+
+        let friendAnimationInterval = null;
+        
+        function drawFriendCharacter(activity) {
+            const canvas = document.getElementById('friendCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            if (friendAnimationInterval) {
+                clearInterval(friendAnimationInterval);
+            }
+            
+            let frame = 0;
+            
+            function drawFriendBackground(activity) {
+                // Reuse the same background drawing logic
+                ctx.imageSmoothingEnabled = false;
+                
+                if (activity === 'work' || activity === 'walk') {
+                    ctx.fillStyle = '#87ceeb';
+                    ctx.fillRect(0, 0, 128, 70);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(10, 15, 12, 6);
+                    ctx.fillRect(70, 20, 15, 7);
+                    ctx.fillStyle = '#7cb342';
+                    ctx.fillRect(0, 70, 128, 58);
+                    ctx.fillStyle = '#d7ccc8';
+                    ctx.fillRect(35, 80, 60, 48);
+                } else if (activity === 'sleep') {
+                    ctx.fillStyle = '#b39ddb';
+                    ctx.fillRect(0, 0, 128, 128);
+                    ctx.fillStyle = '#795548';
+                    ctx.fillRect(0, 90, 128, 38);
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(15, 70, 45, 25);
+                    ctx.fillStyle = '#e91e63';
+                    ctx.fillRect(17, 80, 41, 15);
+                } else if (activity === 'study') {
+                    ctx.fillStyle = '#c5e1a5';
+                    ctx.fillRect(0, 0, 128, 128);
+                    ctx.fillStyle = '#a1887f';
+                    ctx.fillRect(0, 90, 128, 38);
+                    ctx.fillStyle = '#4e342e';
+                    ctx.fillRect(5, 20, 25, 60);
+                    ctx.fillStyle = '#6d4c41';
+                    ctx.fillRect(35, 75, 60, 8);
+                } else if (activity === 'game') {
+                    ctx.fillStyle = '#37474f';
+                    ctx.fillRect(0, 0, 128, 128);
+                    ctx.fillStyle = '#263238';
+                    ctx.fillRect(0, 90, 128, 38);
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(40, 30, 50, 35);
+                    ctx.fillStyle = '#4caf50';
+                    ctx.fillRect(43, 33, 44, 29);
+                } else if (activity === 'exercise') {
+                    ctx.fillStyle = '#90a4ae';
+                    ctx.fillRect(0, 0, 128, 128);
+                    ctx.fillStyle = '#455a64';
+                    ctx.fillRect(0, 90, 128, 38);
+                    ctx.fillStyle = '#616161';
+                    ctx.fillRect(85, 60, 30, 12);
+                } else {
+                    ctx.fillStyle = '#fff9c4';
+                    ctx.fillRect(0, 0, 128, 128);
+                    ctx.fillStyle = '#d7ccc8';
+                    ctx.fillRect(0, 90, 128, 38);
+                }
+            }
+            
+            function drawFriendFrame() {
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw background
+                drawFriendBackground(activity);
+                
+                const centerX = 64;
+                const centerY = 64;
+                
+                let legOffset = 0;
+                let armOffset = 0;
+                let bodyY = 0;
+                let eyeState = 'open';
+                
+                if (activity === 'work' || activity === 'walk') {
+                    legOffset = (frame % 4 < 2) ? -2 : 2;
+                    armOffset = (frame % 4 < 2) ? 2 : -2;
+                    bodyY = (frame % 2 === 0) ? -1 : 0;
+                } else if (activity === 'sleep') {
+                    eyeState = (frame % 4 < 3) ? 'closed' : 'open';
+                    bodyY = 2;
+                } else if (activity === 'study') {
+                    bodyY = -2;
+                } else if (activity === 'game') {
+                    armOffset = (frame % 2 === 0) ? -2 : 2;
+                } else if (activity === 'exercise') {
+                    bodyY = (frame % 2 === 0) ? -3 : 1;
+                    armOffset = (frame % 2 === 0) ? -4 : 4;
+                }
+                
+                // Body
+                ctx.fillStyle = '#4a90e2';
+                ctx.fillRect(centerX - 12, centerY - 4 + bodyY, 24, 20);
+                
+                // Arms
+                ctx.fillStyle = '#ffdbac';
+                ctx.fillRect(centerX - 16, centerY + 2 + bodyY + armOffset, 6, 12);
+                ctx.fillRect(centerX + 10, centerY + 2 + bodyY - armOffset, 6, 12);
+                
+                // Legs
+                ctx.fillStyle = '#2c5f8d';
+                ctx.fillRect(centerX - 10, centerY + 16 + bodyY, 8, 16 - legOffset);
+                ctx.fillRect(centerX + 2, centerY + 16 + bodyY, 8, 16 + legOffset);
+                
+                // Head
+                ctx.fillStyle = '#ffdbac';
+                ctx.fillRect(centerX - 10, centerY - 24 + bodyY, 20, 20);
+                
+                // Hair
+                ctx.fillStyle = '#3d2817';
+                ctx.fillRect(centerX - 12, centerY - 28 + bodyY, 24, 8);
+                
+                // Eyes
+                ctx.fillStyle = '#000';
+                if (eyeState === 'open') {
+                    ctx.fillRect(centerX - 6, centerY - 16 + bodyY, 3, 3);
+                    ctx.fillRect(centerX + 3, centerY - 16 + bodyY, 3, 3);
+                } else {
+                    ctx.fillRect(centerX - 6, centerY - 15 + bodyY, 3, 1);
+                    ctx.fillRect(centerX + 3, centerY - 15 + bodyY, 3, 1);
+                }
+                
+                // Props
+                if (activity === 'work') {
+                    ctx.fillStyle = '#808080';
+                    ctx.fillRect(centerX - 8, centerY + 4, 16, 10);
+                } else if (activity === 'sleep') {
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(centerX - 16, centerY + 6, 12, 6);
+                    if (frame % 4 === 0) {
+                        ctx.font = 'bold 14px Courier New';
+                        ctx.fillText('Z', centerX + 16, centerY - 28);
+                    }
+                } else if (activity === 'study') {
+                    ctx.fillStyle = '#4169e1';
+                    ctx.fillRect(centerX - 8, centerY + 4, 16, 12);
+                } else if (activity === 'game') {
+                    ctx.fillStyle = '#ff6b9d';
+                    ctx.fillRect(centerX - 10, centerY + 4, 20, 8);
+                } else if (activity === 'exercise') {
+                    ctx.fillStyle = '#808080';
+                    ctx.fillRect(centerX - 18, centerY + armOffset, 4, 4);
+                    ctx.fillRect(centerX + 14, centerY - armOffset, 4, 4);
+                }
+                
+                frame++;
+            }
+            
+            drawFriendFrame();
+            
+            if (activity !== 'idle') {
+                friendAnimationInterval = setInterval(drawFriendFrame, 200);
+            }
+        }
+
+        // Generate Calendar
+        function generateCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const daysInMonth = 29; // Feb 2026
+            
+            let html = '';
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dateStr = `2026-02-${String(i).padStart(2, '0')}`;
+                const hasEntry = diaryData[dateStr] && diaryData[dateStr].length > 0;
+                html += `<div class="calendar-day ${hasEntry ? 'has-entry' : ''}" onclick="showDiary('${dateStr}')">${i}</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        // Show Diary Entries
+        function showDiary(dateStr) {
+            const entries = diaryData[dateStr] || [];
+            const container = document.getElementById('diaryEntries');
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="diary-entry"><div class="entry-text">이 날은 기록이 없어요 📝</div></div>';
+                return;
+            }
+            
+            container.innerHTML = entries.map(entry => `
+                <div class="diary-entry">
+                    <div class="entry-time">⏰ ${entry.time}</div>
+                    <div class="entry-text">${entry.text}</div>
+                </div>
+            `).join('');
+        }
+
+        // Character Customization
+        function selectOption(type, index) {
+            currentCharacter[type] = index;
+            
+            // Update selection UI
+            const btns = document.querySelectorAll(`[data-type="${type}"]`);
+            btns.forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`[data-type="${type}"][data-index="${index}"]`).classList.add('selected');
+            
+            // Redraw character
+            drawCharacterPreview();
+            drawCharacter('characterCanvas', currentActivity);
+        }
+
+        // Draw character preview with background
+        function drawCharacterPreview() {
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, 128, 128);
+            
+            // Draw background
+            const bgColor = bgColors[currentCharacter.bgColor];
+            const bgPattern = bgPatterns[currentCharacter.bgPattern];
+            
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, 128, 128);
+            
+            // Draw pattern
+            if (bgPattern === 'dots') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                for (let y = 8; y < 128; y += 16) {
+                    for (let x = 8; x < 128; x += 16) {
+                        ctx.fillRect(x, y, 4, 4);
+                    }
+                }
+            } else if (bgPattern === 'stripes') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                for (let x = 0; x < 128; x += 12) {
+                    ctx.fillRect(x, 0, 6, 128);
+                }
+            } else if (bgPattern === 'flowers') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                const flowerPositions = [
+                    [20, 20], [80, 25], [40, 60], [90, 70], [30, 100], [100, 105]
+                ];
+                flowerPositions.forEach(([x, y]) => {
+                    // Flower petals
+                    ctx.fillRect(x, y, 4, 4);
+                    ctx.fillRect(x-4, y, 4, 4);
+                    ctx.fillRect(x+4, y, 4, 4);
+                    ctx.fillRect(x, y-4, 4, 4);
+                    ctx.fillRect(x, y+4, 4, 4);
+                    // Center
+                    ctx.fillStyle = 'rgba(255, 255, 100, 0.5)';
+                    ctx.fillRect(x, y, 4, 4);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                });
+            }
+            
+            // Now draw the character on top
+            const colors = {
+                skin: '#ffdbac',
+                hair: ['#3d2817', '#ffd700', '#ff6b4a', '#000000'][currentCharacter.hair],
+                top: ['#ff6b9d', '#4a90e2', '#50c878', '#9b59b6'][currentCharacter.top],
+                bottom: ['#2c5f8d', '#8b4513', '#ff1493', '#4169e1'][currentCharacter.bottom],
+                accessory: ['#ffd700', '#4a4a4a', '#silver', '#ff69b4'][currentCharacter.accessory]
+            };
+            
+            const centerX = 64;
+            const centerY = 70;
+            
+            // Body
+            ctx.fillStyle = colors.top;
+            ctx.fillRect(centerX - 12, centerY - 4, 24, 20);
+            
+            // Arms
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(centerX - 16, centerY + 2, 6, 12);
+            ctx.fillRect(centerX + 10, centerY + 2, 6, 12);
+            
+            // Legs
+            ctx.fillStyle = colors.bottom;
+            ctx.fillRect(centerX - 10, centerY + 16, 8, 16);
+            ctx.fillRect(centerX + 2, centerY + 16, 8, 16);
+            
+            // Head
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(centerX - 10, centerY - 24, 20, 20);
+            
+            // Hair
+            ctx.fillStyle = colors.hair;
+            ctx.fillRect(centerX - 12, centerY - 28, 24, 8);
+            if (currentCharacter.hair === 2) {
+                ctx.fillRect(centerX - 14, centerY - 20, 4, 8);
+                ctx.fillRect(centerX + 10, centerY - 20, 4, 8);
+            }
+            
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(centerX - 6, centerY - 16, 3, 3);
+            ctx.fillRect(centerX + 3, centerY - 16, 3, 3);
+            
+            // Smile
+            ctx.fillRect(centerX - 4, centerY - 10, 2, 2);
+            ctx.fillRect(centerX + 2, centerY - 10, 2, 2);
+            ctx.fillRect(centerX - 2, centerY - 9, 4, 1);
+            
+            // Accessory
+            if (currentCharacter.accessory === 0) {
+                ctx.fillStyle = colors.accessory;
+                ctx.fillRect(centerX - 14, centerY - 32, 28, 6);
+                ctx.fillRect(centerX - 10, centerY - 36, 20, 4);
+            } else if (currentCharacter.accessory === 1) {
+                ctx.fillStyle = colors.accessory;
+                ctx.fillRect(centerX - 8, centerY - 17, 6, 4);
+                ctx.fillRect(centerX + 2, centerY - 17, 6, 4);
+                ctx.fillRect(centerX - 2, centerY - 16, 4, 1);
+            } else if (currentCharacter.accessory === 3) {
+                ctx.fillStyle = colors.accessory;
+                ctx.fillRect(centerX - 16, centerY - 28, 6, 6);
+                ctx.fillRect(centerX + 10, centerY - 28, 6, 6);
+            }
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
